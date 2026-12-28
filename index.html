@@ -61,7 +61,7 @@ function randBooster(){// kurang dari 10% peluang kemunculan booster acak
 function updateUI(){$('score').textContent=score;$('coins').textContent=coins;$('level').textContent='LEVEL '+level;}
 function init(){grid=Array.from({length:16},(_,r)=>Array.from({length:COLS},(_,c)=>r<7&&!(r===6&&c%5===0)?{color:rand(),type:'normal'}:null));falling=[];particles=[];effects=[];score=0;level=1;dropClock=0;dropOffset=0;dropTarget=0;dropEvery=20;snowUntil=0;projectile=null;gameOver=false;active='normal';activeColor=rand();bag=['normal',randBooster()];bagColors=[rand(),rand()];owned=[];pointerDown=false;$('overlay').style.display='none';updateUI();lastTime=performance.now();draw();}
 function gradientBall(x,y,color,type,r=R){
- ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=8;ctx.shadowOffsetY=3;let g;
+ ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=5;ctx.shadowOffsetY=2;let g;
  if(type==='rainbow'){g=ctx.createConicGradient(performance.now()/900,x,y);['#ff496f','#ffd448','#57e58b','#36cfff','#866bff','#ff496f'].forEach((v,i)=>g.addColorStop(i/5,v));}
  else if(type==='iron'){g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#f5fbff');g.addColorStop(.35,'#9baec3');g.addColorStop(.65,'#43566e');g.addColorStop(1,'#e7f2ff');}
  else if(type==='lightning'){g=ctx.createRadialGradient(x-5,y-7,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#e7fbff');g.addColorStop(1,'#40a9ff');}
@@ -69,9 +69,9 @@ function gradientBall(x,y,color,type,r=R){
  else if(type==='snow'){g=ctx.createRadialGradient(x-6,y-7,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.5,'#b8f4ff');g.addColorStop(1,'#399ddc');}
  else if(type==='precision'){g=ctx.createRadialGradient(x-6,y-7,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.45,'#ffe47a');g.addColorStop(1,'#ef8b32');}
  else {g=ctx.createRadialGradient(x-6,y-8,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.18,palette[color]);g.addColorStop(1,shade(palette[color],-.43));}
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#ffffffb8';ctx.stroke();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#ffffffd8';ctx.stroke();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
  ctx.beginPath();ctx.ellipse(x-5,y-7,4,2.4,-.55,0,Math.PI*2);ctx.fillStyle='#ffffffa8';ctx.fill();
- if(type!=='normal'){ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=type==='iron'?'#1d334d':'#fff';ctx.shadowColor='#0008';ctx.shadowBlur=3;ctx.fillText(emoji[type],x,y+1);}
+ if(type!=='normal'){ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=type==='iron'?'#1d334d':'#fff';ctx.shadowColor='#0008';ctx.shadowBlur=3;ctx.fillText(emoji[type],x,y+1);}
  ctx.restore();
 }
 function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=clamp((n>>16)+255*amt,0,255),g=clamp(((n>>8)&255)+255*amt,0,255),b=clamp((n&255)+255*amt,0,255);return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');}
@@ -154,7 +154,7 @@ function lowerRows(){grid.unshift(Array.from({length:COLS},()=>({color:rand(),ty
 function newLevel(){grid=Array.from({length:16},(_,r)=>Array.from({length:COLS},()=>r<Math.min(6+Math.floor(level/2),10)?{color:rand(),type:'normal'}:null));dropClock=0;dropOffset=0;dropTarget=0;dropEvery=Math.max(11,20-level);active='normal';activeColor=rand();$('status').textContent='Level baru! Terus cocokkan warnanya.';}
 function end(win){gameOver=true;$('resultTitle').textContent=win?'Level selesai!':'GAME OVER';$('resultText').textContent=win?'Semua gelembung berhasil dibersihkan!':'Gelembung mencapai garis bawah. Skor: '+score;$('overlay').style.display='flex';}
 function cycleAmmo(){if(projectile||gameOver)return;let old=active,oldC=activeColor;active=bag[0];activeColor=bagColors[0];bag[0]=bag[1];bagColors[0]=bagColors[1];bag[1]=old;bagColors[1]=oldC;draw();}
-function fire(){if(gameOver||projectile)return;let dx=aim.x-LAUNCH.x,dy=aim.y-LAUNCH.y;if(dy> -40)dy=-40;let len=Math.hypot(dx,dy)||1;projectile={x:LAUNCH.x,y:LAUNCH.y,vx:dx/len*8.2,vy:dy/len*8.2,color:activeColor,type:active,trail:[]};active=bag[0];activeColor=bagColors[0];bag[0]=bag[1];bagColors[0]=bagColors[1];let reward=randBooster();bag[1]=owned.length&&Math.random()<.07?owned.splice(Math.floor(Math.random()*owned.length),1)[0]:reward;bagColors[1]=rand();$('status').textContent='';}
+function fire(){if(gameOver||projectile)return;let dx=aim.x-LAUNCH.x,dy=aim.y-LAUNCH.y;if(dy> -40)dy=-40;let len=Math.hypot(dx,dy)||1;projectile={x:LAUNCH.x,y:LAUNCH.y,vx:dx/len*13.5,vy:dy/len*13.5,color:activeColor,type:active,trail:[]};active=bag[0];activeColor=bagColors[0];bag[0]=bag[1];bagColors[0]=bagColors[1];let reward=randBooster();bag[1]=owned.length&&Math.random()<.07?owned.splice(Math.floor(Math.random()*owned.length),1)[0]:reward;bagColors[1]=rand();$('status').textContent='';}
 function hitBall(p){for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){let q=pos(r,c);if(Math.hypot(q.x-p.x,q.y-p.y)<R*2-1)return [r,c,q];}return null;}
 function update(dt,now){
  if(gameOver)return;
@@ -163,7 +163,7 @@ function update(dt,now){
  if(dropClock>=dropEvery){dropClock=0;dropTarget+=DY;}
  // smooth continuous downward motion; never waits for a shot
  if(dropOffset<dropTarget){dropOffset=Math.min(dropTarget,dropOffset+dt*.018/slow);if(checkLose())end(false);}
- if(projectile){let p=projectile,steps=2;for(let s=0;s<steps&&projectile;s++){p.x+=p.vx/steps;p.y+=p.vy/steps;p.trail.push([p.x,p.y]);if(p.trail.length>10)p.trail.shift();if(p.x<R||p.x>W-R){p.x=clamp(p.x,R,W-R);p.vx*=-1;}
+ if(projectile){let p=projectile,steps=4;for(let s=0;s<steps&&projectile;s++){p.x+=p.vx/steps;p.y+=p.vy/steps;p.trail.push([p.x,p.y]);if(p.trail.length>10)p.trail.shift();if(p.x<R||p.x>W-R){p.x=clamp(p.x,R,W-R);p.vx*=-1;}
  if(p.type==='iron'){let h=hitBall(p);if(h){let [r,c,q]=h;popAt(q.x,q.y,grid[r][c].color);grid[r][c]=null;score+=8;coins++;detach();}if(p.y<TOP+R){projectile=null;detach();updateUI();}}
  else {let h=hitBall(p);if(h||p.y<TOP+R){finishShot();break;}}
  }}
@@ -178,7 +178,18 @@ canvas.addEventListener('pointerdown',e=>{if(gameOver)return;e.preventDefault();
 canvas.addEventListener('pointermove',e=>{if(!pointerDown||gameOver)return;e.preventDefault();let p=canvasPoint(e);aim={x:clamp(p.x,8,W-8),y:clamp(p.y,45,LOSE-20)};});
 canvas.addEventListener('pointerup',e=>{if(!pointerDown)return;pointerDown=false;let p=canvasPoint(e);aim={x:clamp(p.x,8,W-8),y:clamp(p.y,45,LOSE-20)};fire();});
 canvas.addEventListener('pointercancel',()=>{pointerDown=false;});
-document.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{let t=btn.dataset.buy;if(coins<prices[t]){let old=btn.textContent;btn.textContent='Koin kurang';setTimeout(()=>btn.textContent=old,900);return;}coins-=prices[t];owned.push(t);updateUI();btn.textContent='✓ Dibeli';setTimeout(()=>btn.textContent=prices[t]+' 🪙',900);}));
+document.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{
+ let t=btn.dataset.buy;
+ if(coins<prices[t]){let old=btn.textContent;btn.textContent='Koin kurang';setTimeout(()=>btn.textContent=old,900);return;}
+ coins-=prices[t];
+ // Booster yang dibeli langsung menggantikan bola aktif di peluncur.
+ // Tidak menunggu peluang acak atau antrean tembakan berikutnya.
+ active=t;activeColor=rand();
+ updateUI();
+ $('status').textContent='Bola '+names[t]+' siap ditembak!';
+ btn.textContent='✓ Terpasang';
+ setTimeout(()=>btn.textContent=prices[t]+' 🪙',900);
+}));
 $('restart').onclick=$('again').onclick=init;
 init();requestAnimationFrame(frame);
 })();
