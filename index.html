@@ -1,196 +1,242 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>AEC Bubble Shooter</title>
 <style>
-:root{color-scheme:dark;--ink:#eff7ff;--muted:#a9bdd8;--gold:#ffd66b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,Arial;background:radial-gradient(ellipse at 50% -10%,#315b91 0,#142846 42%,#080f1d 100%);display:flex;justify-content:center}
-.app{width:min(100%,560px);padding:12px;display:flex;flex-direction:column;gap:10px}
-header,.panel{background:linear-gradient(145deg,#1b3151eF,#101e35f5);border:1px solid #52749a88;border-radius:18px;box-shadow:0 9px 24px #0005,inset 0 1px #ffffff16}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px}
-.brand{font-weight:950;letter-spacing:1px;font-size:18px;text-shadow:0 2px 12px #55caff66}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#9ec9ee}
-.stats{display:flex;gap:12px;font-size:14px;font-weight:900}.gold{color:var(--gold)}
-.topline{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;padding:0 3px}
-button{border:0;border-radius:11px;padding:9px 12px;font-weight:850;color:#10223a;background:linear-gradient(#fff0a7,#ffc34e);box-shadow:0 3px 0 #a96a20;cursor:pointer}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 #a96a20}
-#stage{position:relative;isolation:isolate;contain:paint;border-radius:22px;overflow:hidden;border:1px solid #80b6e4aa;box-shadow:0 15px 38px #0008;background:#0b1b31}
-canvas{width:100%;height:auto;display:block;touch-action:none;transform:none;filter:none;backface-visibility:visible;will-change:auto}
-#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#061225dc;backdrop-filter:blur(7px)}
-.modal{width:min(100%,310px);padding:24px;border-radius:20px;background:linear-gradient(145deg,#29496d,#142943);border:1px solid #8ab8e6}
-.modal h2{margin:0 0 8px}.modal p{color:#c6d9ef;font-size:14px}
-.panel{padding:12px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.sectionhead b{font-size:14px}.hint{font-size:11px;color:var(--muted)}
-.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.item{display:flex;align-items:center;gap:8px;padding:9px;border-radius:13px;background:linear-gradient(145deg,#263f60,#182d49);border:1px solid #54749a66;min-width:0}
-.item .emoji{font-size:25px;filter:drop-shadow(0 2px 5px #0008)}.item .desc{min-width:0;flex:1}.item b{display:block;font-size:12px}.item small{display:block;color:#b6c9df;font-size:10px;line-height:1.25;margin-top:2px}.item button{font-size:10px;padding:7px 8px;white-space:nowrap}
-.note{font-size:10px;color:#9eb4cf;line-height:1.45;margin-top:9px}
-@media(min-width:500px){.app{padding:18px}.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{color-scheme:dark;--ink:#f3f7ff;--muted:#a8b8d8;--gold:#ffd66b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Arial,sans-serif;background:linear-gradient(#25206b,#121a45 45%,#090d22) fixed;display:flex;justify-content:center;user-select:none;-webkit-user-select:none}
+.app{width:min(100%,520px);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.app>*{width:min(100%,calc((100vh - 120px)*.706));min-width:min(100%,300px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-weight:900;font-size:15px;line-height:1.1}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#8fd8ff}
+.stats{display:flex;gap:6px}
+.pill{background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:6px 11px;font-weight:850;font-size:13px;white-space:nowrap}
+.gold{color:var(--gold)}
+#restart{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff22;background:#ffffff14;color:#fff;font-size:17px;cursor:pointer}
+#status{text-align:center;font-size:12px;color:var(--muted);min-height:16px}
+#stage{position:relative;border-radius:20px;overflow:hidden;border:2px solid #7f9cff88;box-shadow:0 12px 30px #0007;background:#101c46}
+canvas{width:100%;height:auto;display:block;touch-action:none}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#070b20d9}
+.modal{width:min(100%,290px);padding:24px;border-radius:20px;background:#232c6b;border:1px solid #93a8ff}
+.modal h2{margin:0 0 8px}.modal p{color:#cbd6f5;font-size:14px}
+.modal button{border:0;border-radius:12px;padding:12px 24px;font-weight:850;color:#2b1c00;background:var(--gold);cursor:pointer}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff10;color:var(--ink);font:inherit;cursor:pointer}
+.item:active{transform:scale(.96)}
+.item span{font-size:21px}.item b{font-size:12px}.item small{font-size:11px;color:var(--gold);font-weight:800}
+.item.poor{opacity:.45}
 </style></head><body>
 <main class="app">
-<header><div class="brand">🫧 BUBBLE SHOOTER<small>ARCADE EDITION • AEC</small></div><div class="stats"><span>⭐ <span id="score">0</span></span><span class="gold">🪙 <span id="coins">40</span></span></div></header>
-<div class="topline"><span id="level">LEVEL 1</span><span id="status">Tahan untuk membidik • Lepas untuk menembak</span><button id="restart">↻ Ulang</button></div>
-<div id="stage"><canvas id="game" width="480" height="680"></canvas><div id="overlay"><div class="modal"><h2 id="resultTitle">Game Over</h2><p id="resultText"></p><button id="again">Main lagi</button></div></div></div>
-<section class="panel"><div class="sectionhead"><b>🛍️ TOKO BOOSTER</b><span class="hint">Booster dibeli dengan koin</span></div><div class="shop">
-<div class="item"><div class="emoji">⚙️</div><div class="desc"><b>Bola Iron</b><small>Menembus & menghancurkan bola di lintasan.</small></div><button data-buy="iron">45 🪙</button></div>
-<div class="item"><div class="emoji">⚡</div><div class="desc"><b>Bola Petir</b><small>Menyambar satu jalur dengan efek listrik.</small></div><button data-buy="lightning">36 🪙</button></div>
-<div class="item"><div class="emoji">🌈</div><div class="desc"><b>Bola Pelangi</b><small>Memilih satu warna sasaran saat menempel.</small></div><button data-buy="rainbow">30 🪙</button></div>
-<div class="item"><div class="emoji">💣</div><div class="desc"><b>Bola Bom</b><small>Ledakan melingkar dengan radius luas.</small></div><button data-buy="bomb">25 🪙</button></div>
-<div class="item"><div class="emoji">❄️</div><div class="desc"><b>Bola Salju</b><small>Memperlambat turunnya bola 3× selama 15 detik.</small></div><button data-buy="snow">20 🪙</button></div>
-<div class="item"><div class="emoji">🎯</div><div class="desc"><b>Bola Presisi</b><small>Menghancurkan bola yang pertama disentuh.</small></div><button data-buy="precision">16 🪙</button></div>
-</div><div class="note">Ada 3 bola yang terlihat di peluncur: bola aktif dan 2 cadangan. Ketuk peluncur untuk mengganti urutan. Booster langka juga bisa muncul otomatis dengan peluang di bawah 10%.</div></section>
+<header>
+ <div class="brand">🫧 BUBBLE SHOOTER<small id="level">LEVEL 1</small></div>
+ <div class="stats"><div class="pill">⭐ <span id="score">0</span></div><div class="pill gold">🪙 <span id="coins">40</span></div><button id="restart" aria-label="Ulang">↻</button></div>
+</header>
+<div id="stage"><canvas id="game" width="480" height="680"></canvas><div id="overlay"><div class="modal"><h2>Game Over</h2><p id="resultText"></p><button id="again">Main lagi</button></div></div></div>
+<div id="status">Geser untuk membidik, lepas untuk menembak</div>
+<div class="shop">
+ <button class="item" data-buy="iron" title="Menembus semua bola di lintasan"><span>⚙️</span><b>Iron</b><small>45 🪙</small></button>
+ <button class="item" data-buy="lightning" title="Menyambar satu baris"><span>⚡</span><b>Petir</b><small>36 🪙</small></button>
+ <button class="item" data-buy="rainbow" title="Mengikuti warna bola yang disentuh"><span>🌈</span><b>Pelangi</b><small>30 🪙</small></button>
+ <button class="item" data-buy="bomb" title="Ledakan melingkar"><span>💣</span><b>Bom</b><small>25 🪙</small></button>
+ <button class="item" data-buy="snow" title="Memperlambat turunnya bola 15 detik"><span>❄️</span><b>Salju</b><small>20 🪙</small></button>
+ <button class="item" data-buy="precision" title="Menghancurkan satu bola yang disentuh"><span>🎯</span><b>Presisi</b><small>16 🪙</small></button>
+</div>
 </main>
 <script>
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=480,H=680;
-const R=16.5,DX=34,DY=29,TOP=38,COLS=13,LAUNCH={x:240,y:615},LOSE=570;
-const palette=['#ff5878','#35c9ff','#ffca45','#a77bff','#54dfa0'];
-const names={normal:'Bola warna',iron:'Iron',lightning:'Petir',rainbow:'Pelangi',bomb:'Bom',snow:'Salju',precision:'Presisi'};
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=480,H=680,R=16.5,DX=34,DY=29,TOP=40,COLS=13,ROWS=22,LEFT=(W-(12*DX+DX/2))/2,LAUNCH={x:240,y:615},LOSE=570;
+const SCALE=Math.min(2,window.devicePixelRatio||1);
+canvas.width=W*SCALE;canvas.height=H*SCALE;
+const palette=['#ff4f7b','#22bdfb','#ffc12e','#9d6bff','#33d17e'];
+const types=['iron','lightning','rainbow','bomb','snow','precision'];
+const names={iron:'Iron',lightning:'Petir',rainbow:'Pelangi',bomb:'Bom',snow:'Salju',precision:'Presisi'};
 const emoji={iron:'⚙️',lightning:'⚡',rainbow:'🌈',bomb:'💣',snow:'❄️',precision:'🎯'};
 const prices={iron:45,lightning:36,rainbow:30,bomb:25,snow:20,precision:16};
-let grid=[],falling=[],particles=[],score=0,coins=40,level=1,gameOver=false,projectile=null,aim={x:240,y:170},pointerDown=false,dropClock=0,dropEvery=20,dropOffset=0,dropTarget=0,snowUntil=0,lastTime=0,active='normal',activeColor=0,bag=['normal','normal'],bagColors=[1,2],owned=[],effects=[],shake=0;
+const special={iron:['#f5fbff','#4a5d76'],lightning:['#e7fbff','#2f8fe8'],bomb:['#ffb25a','#b32a45'],snow:['#e6fbff','#399ddc'],precision:['#ffe47a','#e87a24'],rainbow:['#fff','#866bff']};
 const $=id=>document.getElementById(id);
-const rand=()=>Math.floor(Math.random()*palette.length);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function pos(r,c){return{x:DX+c*DX+(r%2?DX/2:0),y:TOP+r*DY+dropOffset};}
-function valid(r,c){return r>=0&&r<40&&c>=0&&c<COLS;}
-function near(r,c){return [[r,c-1],[r,c+1],[r-1,c],[r+1,c],[r-1,r%2?c:c-1],[r+1,r%2?c:c-1],[r-1,r%2?c+1:c],[r+1,r%2?c+1:c]].filter(([a,b])=>valid(a,b));}
-function randBooster(){// kurang dari 10% peluang kemunculan booster acak
- if(Math.random()<.075){const t=['iron','lightning','rainbow','bomb','snow','precision'];return t[Math.floor(Math.random()*t.length)];}
- return 'normal';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let grid,falling,particles,effects,score,coins,level,gameOver,projectile,aim={x:240,y:170},pointerDown,dropClock,dropEvery,dropOffset,dropTarget,snowUntil,lastTime,current,queue,hudDirty;
+
+/* ---------- gambar sekali, pakai berulang (ringan) ---------- */
+function layer(w,h,paint){const c=document.createElement('canvas');c.width=Math.ceil(w*SCALE);c.height=Math.ceil(h*SCALE);const g=c.getContext('2d');g.scale(SCALE,SCALE);paint(g);return c;}
+const SIZE=R*2+4,sprites={};
+function sprite(color,type){
+ const key=type==='normal'?'c'+color:type;
+ return sprites[key]||(sprites[key]=layer(SIZE,SIZE,g=>{
+  const m=SIZE/2,base=type==='normal'?palette[color]:special[type][0],dark=type==='normal'?shade(palette[color],-.35):special[type][1];
+  let fill=g.createRadialGradient(m-5,m-6,1,m,m,R+2);fill.addColorStop(0,type==='normal'?shade(base,.3):'#fff');fill.addColorStop(.45,base);fill.addColorStop(1,dark);
+  if(type==='rainbow'){fill=g.createLinearGradient(m-R,m-R,m+R,m+R);['#ff496f','#ffd448','#57e58b','#36cfff','#866bff'].forEach((v,i)=>fill.addColorStop(i/4,v));}
+  g.beginPath();g.arc(m,m,R-.6,0,7);g.fillStyle=fill;g.fill();g.lineWidth=1.2;g.strokeStyle='#ffffff66';g.stroke();
+  g.beginPath();g.ellipse(m-5,m-7,5,3,-.6,0,7);g.fillStyle='#ffffffb0';g.fill();
+  if(type!=='normal'){g.font='16px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(emoji[type],m,m+1);}
+ }));
 }
-function updateUI(){$('score').textContent=score;$('coins').textContent=coins;$('level').textContent='LEVEL '+level;}
-function init(){grid=Array.from({length:16},(_,r)=>Array.from({length:COLS},(_,c)=>r<7&&!(r===6&&c%5===0)?{color:rand(),type:'normal'}:null));falling=[];particles=[];effects=[];score=0;level=1;dropClock=0;dropOffset=0;dropTarget=0;dropEvery=20;snowUntil=0;projectile=null;gameOver=false;active='normal';activeColor=rand();bag=['normal',randBooster()];bagColors=[rand(),rand()];owned=[];pointerDown=false;$('overlay').style.display='none';updateUI();lastTime=performance.now();draw();}
-function gradientBall(x,y,color,type,r=R){
- ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=5;ctx.shadowOffsetY=2;let g;
- if(type==='rainbow'){g=ctx.createConicGradient(performance.now()/900,x,y);['#ff496f','#ffd448','#57e58b','#36cfff','#866bff','#ff496f'].forEach((v,i)=>g.addColorStop(i/5,v));}
- else if(type==='iron'){g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#f5fbff');g.addColorStop(.35,'#9baec3');g.addColorStop(.65,'#43566e');g.addColorStop(1,'#e7f2ff');}
- else if(type==='lightning'){g=ctx.createRadialGradient(x-5,y-7,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#e7fbff');g.addColorStop(1,'#40a9ff');}
- else if(type==='bomb'){g=ctx.createRadialGradient(x-6,y-7,2,x,y,r);g.addColorStop(0,'#ffedba');g.addColorStop(.4,'#ff9b42');g.addColorStop(1,'#c52f48');}
- else if(type==='snow'){g=ctx.createRadialGradient(x-6,y-7,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.5,'#b8f4ff');g.addColorStop(1,'#399ddc');}
- else if(type==='precision'){g=ctx.createRadialGradient(x-6,y-7,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.45,'#ffe47a');g.addColorStop(1,'#ef8b32');}
- else {g=ctx.createRadialGradient(x-6,y-8,2,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.18,palette[color]);g.addColorStop(1,shade(palette[color],-.43));}
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#ffffffd8';ctx.stroke();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
- ctx.beginPath();ctx.ellipse(x-5,y-7,4,2.4,-.55,0,Math.PI*2);ctx.fillStyle='#ffffffa8';ctx.fill();
- if(type!=='normal'){ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=type==='iron'?'#1d334d':'#fff';ctx.shadowColor='#0008';ctx.shadowBlur=3;ctx.fillText(emoji[type],x,y+1);}
- ctx.restore();
-}
-function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=clamp((n>>16)+255*amt,0,255),g=clamp(((n>>8)&255)+255*amt,0,255),b=clamp((n&255)+255*amt,0,255);return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');}
-function drawBackground(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#173b61');g.addColorStop(.55,'#102b49');g.addColorStop(1,'#08172b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.globalAlpha=.13;for(let x=0;x<W;x+=34)for(let y=0;y<LOSE;y+=29){ctx.beginPath();ctx.arc(x+(Math.floor(y/29)%2)*17,y,1.2,0,7);ctx.fillStyle='#a8d8ff';ctx.fill();}ctx.restore();
- let glow=ctx.createRadialGradient(240,610,5,240,610,180);glow.addColorStop(0,'#54caff25');glow.addColorStop(1,'#54caff00');ctx.fillStyle=glow;ctx.fillRect(0,440,W,240);
-}
-function trajectory(){let dx=aim.x-LAUNCH.x,dy=aim.y-LAUNCH.y;if(dy> -40)dy=-40;let len=Math.hypot(dx,dy)||1,vx=dx/len,vy=dy/len,x=LAUNCH.x,y=LAUNCH.y,pts=[[x,y]],hit=false;
- for(let i=0;i<160;i++){x+=vx*5;y+=vy*5;if(x<R||x>W-R){x=clamp(x,R,W-R);vx*=-1;pts.push([x,y]);}
- if(y<TOP+R){pts.push([x,y]);hit=true;break;}
- for(let r=0;r<grid.length&&!hit;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){let p=pos(r,c);if(Math.hypot(p.x-x,p.y-y)<R*2){pts.push([x,y]);hit=true;break;}}
- if(hit)break;
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(clamp(v+255*amt,0,255)).toString(16).padStart(2,'0')).join('');}
+function ball(x,y,b,r=R){const s=SIZE*r/R;ctx.drawImage(sprite(b.color,b.type),x-s/2,y-s/2,s,s);}
+
+const background=layer(W,H,g=>{
+ const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1c2a66');sky.addColorStop(.7,'#122050');sky.addColorStop(1,'#0a1130');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ for(let i=0;i<70;i++){g.globalAlpha=.08+Math.random()*.25;g.fillStyle='#cfe0ff';g.beginPath();g.arc(Math.random()*W,Math.random()*LOSE,.6+Math.random()*1.4,0,7);g.fill();}
+ g.globalAlpha=1;
+ g.fillStyle='#ff5a7a14';g.fillRect(0,LOSE,W,H-LOSE);
+ g.strokeStyle='#ff718f';g.lineWidth=2;g.setLineDash([9,7]);g.beginPath();g.moveTo(0,LOSE);g.lineTo(W,LOSE);g.stroke();g.setLineDash([]);
+ g.fillStyle='#ff9cb0';g.font='bold 10px system-ui';g.fillText('BATAS',10,LOSE+15);
+ g.fillStyle='#24356f';g.beginPath();g.arc(LAUNCH.x,LAUNCH.y,31,0,7);g.fill();g.strokeStyle='#8fb4ff';g.stroke();
+ g.fillStyle='#b9c9f5';g.font='10px system-ui';g.textAlign='center';g.fillText('⇄ ketuk untuk tukar',240,670);
+});
+
+/* dinding atas: batu bata, ikut turun bersama bola */
+const WALL_H=640;
+const wall=layer(W,WALL_H,g=>{
+ g.fillStyle='#29325c';g.fillRect(0,0,W,WALL_H);
+ for(let row=0,y=WALL_H-22;y>-22;row++,y-=20){
+  for(let x=(row%2?-30:0);x<W;x+=60){g.fillStyle='#56639a';g.fillRect(x+1,y+1,58,18);g.fillStyle='#7381bd';g.fillRect(x+1,y+1,58,3);g.fillStyle='#3d477a';g.fillRect(x+1,y+16,58,3);}
  }
- ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#d9f5ffb0';ctx.setLineDash([3,7]);ctx.shadowColor='#70dfff';ctx.shadowBlur=7;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([]);let end=pts[pts.length-1];ctx.beginPath();ctx.arc(end[0],end[1],5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+ g.fillStyle='#aebcff';g.fillRect(0,WALL_H-5,W,3);g.fillStyle='#141a3a';g.fillRect(0,WALL_H-2,W,2);
+});
+const ceiling=()=>TOP-R+dropOffset;
+
+/* ---------- papan ---------- */
+function pos(r,c){return{x:LEFT+c*DX+(r%2?DX/2:0),y:TOP+r*DY+dropOffset};}
+function near(r,c){const o=r%2?0:-1;return[[r,c-1],[r,c+1],[r-1,c+o],[r-1,c+o+1],[r+1,c+o],[r+1,c+o+1]].filter(([a,b])=>a>=0&&a<ROWS&&b>=0&&b<COLS);}
+function cells(){const out=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c])out.push([r,c]);return out;}
+// hanya keluarkan warna yang masih ada di papan
+function liveColor(){const set=[...new Set(cells().map(([r,c])=>grid[r][c].color))];return set.length?pick(set):Math.floor(Math.random()*palette.length);}
+function newBall(){return{color:liveColor(),type:Math.random()<.075?pick(types):'normal'};}
+function buildGrid(){
+ const filled=Math.min(5+Math.ceil(level/2),10),colors=Math.min(3+Math.ceil(level/2),5);
+ grid=Array.from({length:ROWS},(_,r)=>{const row=[];for(let c=0;c<COLS;c++){
+  if(r>=filled){row.push(null);continue;}
+  // sebagian bola meniru tetangga kiri agar lebih mudah dicocokkan
+  const color=c&&Math.random()<.4?row[c-1].color:Math.floor(Math.random()*colors);
+  row.push({color,type:'normal'});}return row;});
+ dropClock=0;dropOffset=0;dropTarget=0;dropEvery=Math.max(14,27-level);snowUntil=0;projectile=null;
 }
-function drawLauncher(){ctx.save();ctx.translate(LAUNCH.x,LAUNCH.y);let ang=Math.atan2(aim.y-LAUNCH.y,aim.x-LAUNCH.x);ang=clamp(ang,-Math.PI+.22,-.22);ctx.rotate(ang);
- let grad=ctx.createLinearGradient(-18,-14,25,15);grad.addColorStop(0,'#bfeaff');grad.addColorStop(.3,'#477ca9');grad.addColorStop(.65,'#1b385a');grad.addColorStop(1,'#9bdcff');
- ctx.shadowColor='#000b';ctx.shadowBlur=14;ctx.fillStyle=grad;roundRect(-20,-17,45,34,12);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#b9e7ff';ctx.stroke();ctx.shadowBlur=0;
- ctx.fillStyle='#0b1b30';roundRect(8,-10,30,20,8);ctx.fill();ctx.fillStyle='#6edaff';roundRect(14,-6,23,12,6);ctx.fill();ctx.restore();
- ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=16;let gg=ctx.createRadialGradient(240,644,3,240,644,35);gg.addColorStop(0,'#9ceaff');gg.addColorStop(.4,'#3475a7');gg.addColorStop(1,'#132b48');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(240,647,38,19,0,0,7);ctx.fill();ctx.strokeStyle='#b4eaff';ctx.lineWidth=2;ctx.stroke();ctx.restore();
- // three visible ammo balls
- gradientBall(196,650,bagColors[1],bag[1],10);gradientBall(284,650,bagColors[0],bag[0],10);
+function loadBalls(){current={color:liveColor(),type:'normal'};queue=[newBall(),newBall()];}
+function updateUI(){
+ $('score').textContent=score;$('coins').textContent=coins;$('level').textContent='LEVEL '+level;
+ document.querySelectorAll('[data-buy]').forEach(b=>b.classList.toggle('poor',coins<prices[b.dataset.buy]));
 }
-function roundRect(x,y,w,h,r){
- ctx.beginPath();
- const rr=Math.min(r,w/2,h/2);
- ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);
- ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);
- ctx.arcTo(x,y,x+w,y,rr);ctx.closePath();
+function say(t){$('status').textContent=t;}
+function init(){score=0;coins=40;level=1;gameOver=false;pointerDown=false;falling=[];particles=[];effects=[];buildGrid();loadBalls();$('overlay').style.display='none';say('Geser untuk membidik, lepas untuk menembak');updateUI();}
+
+/* ---------- aturan ---------- */
+function burst(x,y,color,n){if(particles.length>140)return;for(let i=0;i<n;i++){const a=Math.random()*7,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,color,life:18+Math.random()*10,r:2+Math.random()*2});}}
+function remove(r,c,points,money){const b=grid[r][c],p=pos(r,c);grid[r][c]=null;score+=points;coins+=money;burst(p.x,p.y,palette[b.color],7);effects.push({x:p.x,y:p.y,color:palette[b.color],radius:30,life:12,max:12});}
+function flood(r,c,color){const st=[[r,c]],seen=new Set(),out=[];while(st.length){const[a,b]=st.pop(),k=a*COLS+b;if(seen.has(k)||!grid[a][b]||grid[a][b].color!==color)continue;seen.add(k);out.push([a,b]);st.push(...near(a,b));}return out;}
+function detach(){
+ const linked=new Set(),st=[];for(let c=0;c<COLS;c++)if(grid[0][c])st.push([0,c]);
+ while(st.length){const[r,c]=st.pop(),k=r*COLS+c;if(linked.has(k)||!grid[r][c])continue;linked.add(k);st.push(...near(r,c));}
+ for(const[r,c]of cells())if(!linked.has(r*COLS+c)){const p=pos(r,c),b=grid[r][c];falling.push({x:p.x,y:p.y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,color:b.color,type:b.type,life:100});grid[r][c]=null;score+=5;coins++;}
 }
-function draw(){
- // Reset every canvas state before a complete redraw. This prevents stale
- // transforms, clipping paths and compositing artefacts on mobile browsers.
- ctx.setTransform(1,0,0,1,0,0);
- ctx.globalAlpha=1;
- ctx.globalCompositeOperation='source-over';
- ctx.setLineDash([]);
- ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
- ctx.clearRect(0,0,W,H);
- ctx.save();
- drawBackground();
- // line warning glow
- ctx.save();ctx.shadowColor='#ff456b';ctx.shadowBlur=14;ctx.strokeStyle='#ff7086';ctx.lineWidth=2;ctx.setLineDash([9,6]);ctx.beginPath();ctx.moveTo(0,LOSE);ctx.lineTo(W,LOSE);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ff9cae';ctx.font='bold 10px system-ui';ctx.fillText('BATAS KEKALAHAN',12,LOSE+15);ctx.restore();
- for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){let p=pos(r,c);gradientBall(p.x,p.y,grid[r][c].color,grid[r][c].type);}
- falling.forEach(b=>gradientBall(b.x,b.y,b.color,b.type));
- effects.forEach(e=>{ctx.save();ctx.globalAlpha=e.life/e.max;ctx.strokeStyle=e.color;ctx.lineWidth=2+e.life/5;ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/e.max),0,7);ctx.stroke();ctx.restore();});
- particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/28,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;
- if(!projectile){if(pointerDown)trajectory();drawLauncher();gradientBall(240,615,activeColor,active,17);}
- else {drawLauncher();gradientBall(projectile.x,projectile.y,projectile.color,projectile.type,17);}
- // ammo selection chips
- ctx.fillStyle='#d8eeff';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText('KETUK PELUNCUR UNTUK GANTI',240,675);ctx.textAlign='start';
- ctx.restore();
-}
-function addBurst(x,y,color,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*3.8;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,color,life:20+Math.random()*12,r:2+Math.random()*2});}}
-function popAt(x,y,color){effects.push({x,y,color:palette[color]||'#fff',radius:40,life:14,max:14});addBurst(x,y,palette[color]||'#fff',18);}
-function neighborsMatch(r,c){return near(r,c);}
-function flood(r,c,color){let st=[[r,c]],seen=new Set(),out=[];while(st.length){let [a,b]=st.pop(),k=a+','+b;if(seen.has(k)||!grid[a]||!grid[a][b]||grid[a][b].color!==color)continue;seen.add(k);out.push([a,b]);neighborsMatch(a,b).forEach(n=>st.push(n));}return out;}
-function detach(){let connected=new Set(),st=[];for(let c=0;c<COLS;c++)if(grid[0]&&grid[0][c])st.push([0,c]);while(st.length){let [r,c]=st.pop(),k=r+','+c;if(connected.has(k)||!grid[r]||!grid[r][c])continue;connected.add(k);near(r,c).forEach(n=>st.push(n));}
- for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&!connected.has(r+','+c)){let p=pos(r,c),b=grid[r][c];falling.push({x:p.x,y:p.y,vx:(Math.random()-.5)*2,vy:-1-Math.random()*2,color:b.color,type:b.type,life:100});grid[r][c]=null;score+=5;coins+=1;addBurst(p.x,p.y,palette[b.color],5);}
-}
-function snapCell(x,y){let best=null,d=1e9;for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(!grid[r][c]){let p=pos(r,c),dd=(p.x-x)**2+(p.y-y)**2;if(dd<d){d=dd;best=[r,c];}}return best;}
-function nearestBall(x,y){let best=null,d=1e9;for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){let p=pos(r,c),dd=(p.x-x)**2+(p.y-y)**2;if(dd<d){d=dd;best=[r,c];}}return best;}
-function clearRadius(x,y,rad){for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){let p=pos(r,c);if(Math.hypot(p.x-x,p.y-y)<=rad){popAt(p.x,p.y,grid[r][c].color);grid[r][c]=null;score+=10;coins+=1;}}}
-function finishShot(){if(!projectile)return;let p=projectile,type=p.type;projectile=null;
- if(type==='iron'){// iron destroys every ball crossed along its true trajectory (also after wall reflections)
-   // removed on impact in animation; if reaches ceiling it simply disappears
- } else if(type==='lightning'){let row=clamp(Math.round((p.y-TOP-dropOffset)/DY),0,grid.length-1);for(let c=0;c<COLS;c++)if(grid[row]&&grid[row][c]){let q=pos(row,c);popAt(q.x,q.y,grid[row][c].color);grid[row][c]=null;score+=12;coins++;}effects.push({x:p.x,y:p.y,color:'#9df5ff',radius:80,life:18,max:18});}
- else if(type==='bomb'){effects.push({x:p.x,y:p.y,color:'#ffb34f',radius:100,life:20,max:20});clearRadius(p.x,p.y,92);}
- else if(type==='precision'){let hit=nearestBall(p.x,p.y);if(hit){let [r,c]=hit,q=pos(r,c);popAt(q.x,q.y,grid[r][c].color);grid[r][c]=null;score+=15;coins+=2;}}
- else if(type==='snow'){snowUntil=performance.now()+15000;let cell=snapCell(p.x,p.y);if(cell){let [r,c]=cell;grid[r][c]={color:p.color,type:'normal'};popAt(p.x,p.y,'#a8edff');}}
- else {let cell=snapCell(p.x,p.y);if(cell){let [r,c]=cell;
-   if(type==='rainbow'){let hit=nearestBall(p.x,p.y);let target=hit?grid[hit[0]][hit[1]].color:p.color;grid[r][c]={color:target,type:'normal'};let cluster=flood(r,c,target);if(cluster.length>=3){cluster.forEach(([a,b])=>{let q=pos(a,b);popAt(q.x,q.y,target);grid[a][b]=null;score+=10;coins+=1;});}}
-   else {grid[r][c]={color:p.color,type:'normal'};let cluster=flood(r,c,p.color);if(cluster.length>=3){cluster.forEach(([a,b])=>{let q=pos(a,b);popAt(q.x,q.y,p.color);grid[a][b]=null;});score+=cluster.length*12;coins+=Math.max(2,Math.floor(cluster.length/2));}}
- }}
- detach();if(checkLose())end(false);else if(grid.every(row=>row.every(v=>!v))){level++;coins+=30;score+=150;newLevel();}
+function snapCell(x,y){let best=null,d=1e9;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(!grid[r][c]&&(r===0||near(r,c).some(([a,b])=>grid[a][b]))){const p=pos(r,c),dd=(p.x-x)**2+(p.y-y)**2;if(dd<d){d=dd;best=[r,c];}}return best;}
+function hitBall(x,y){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){const q=pos(r,c);if((q.x-x)**2+(q.y-y)**2<(R*2-3)**2)return[r,c];}return null;}
+function end(){gameOver=true;pointerDown=false;$('resultText').textContent='Bola mencapai garis batas. Skor kamu: '+score;$('overlay').style.display='flex';}
+function checkLose(){if(cells().some(([r,c])=>pos(r,c).y+R>=LOSE))end();return gameOver;}
+function afterShot(){
+ detach();
+ if(!cells().length){level++;coins+=30;score+=150;buildGrid();loadBalls();say('Level '+level+'! Dinding kembali ke atas 🎉');}
+ else{
+  // ganti warna antrean yang sudah habis dari papan
+  const live=new Set(cells().map(([r,c])=>grid[r][c].color));
+  [current,...queue].forEach(b=>{if(!live.has(b.color))b.color=liveColor();});
+  checkLose();
+ }
  updateUI();
 }
-function checkLose(){for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&pos(r,c).y+R>=LOSE)return true;return false;}
-function lowerRows(){grid.unshift(Array.from({length:COLS},()=>({color:rand(),type:'normal'})));dropOffset-=DY;dropTarget+=DY;dropEvery=Math.max(11,20-level);if(checkLose())end(false);}
-function newLevel(){grid=Array.from({length:16},(_,r)=>Array.from({length:COLS},()=>r<Math.min(6+Math.floor(level/2),10)?{color:rand(),type:'normal'}:null));dropClock=0;dropOffset=0;dropTarget=0;dropEvery=Math.max(11,20-level);active='normal';activeColor=rand();$('status').textContent='Level baru! Terus cocokkan warnanya.';}
-function end(win){gameOver=true;$('resultTitle').textContent=win?'Level selesai!':'GAME OVER';$('resultText').textContent=win?'Semua gelembung berhasil dibersihkan!':'Gelembung mencapai garis bawah. Skor: '+score;$('overlay').style.display='flex';}
-function cycleAmmo(){if(projectile||gameOver)return;let old=active,oldC=activeColor;active=bag[0];activeColor=bagColors[0];bag[0]=bag[1];bagColors[0]=bagColors[1];bag[1]=old;bagColors[1]=oldC;draw();}
-function fire(){if(gameOver||projectile)return;let dx=aim.x-LAUNCH.x,dy=aim.y-LAUNCH.y;if(dy> -40)dy=-40;let len=Math.hypot(dx,dy)||1;projectile={x:LAUNCH.x,y:LAUNCH.y,vx:dx/len*13.5,vy:dy/len*13.5,color:activeColor,type:active,trail:[]};active=bag[0];activeColor=bagColors[0];bag[0]=bag[1];bagColors[0]=bagColors[1];let reward=randBooster();bag[1]=owned.length&&Math.random()<.07?owned.splice(Math.floor(Math.random()*owned.length),1)[0]:reward;bagColors[1]=rand();$('status').textContent='';}
-function hitBall(p){for(let r=0;r<grid.length;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){let q=pos(r,c);if(Math.hypot(q.x-p.x,q.y-p.y)<R*2-1)return [r,c,q];}return null;}
+function finishShot(hit){
+ const p=projectile,t=p.type;projectile=null;
+ if(t==='lightning'){const row=hit?hit[0]:0;for(let c=0;c<COLS;c++)if(grid[row][c])remove(row,c,12,1);effects.push({x:p.x,y:p.y,color:'#9df5ff',radius:90,life:18,max:18});}
+ else if(t==='bomb'){effects.push({x:p.x,y:p.y,color:'#ffb34f',radius:100,life:20,max:20});for(const[r,c]of cells()){const q=pos(r,c);if(Math.hypot(q.x-p.x,q.y-p.y)<=92)remove(r,c,10,1);}}
+ else if(t==='precision'){if(hit)remove(hit[0],hit[1],15,2);}
+ else{
+  const cell=snapCell(p.x,p.y);if(cell){const[r,c]=cell,color=t==='rainbow'&&hit?grid[hit[0]][hit[1]].color:p.color;
+   grid[r][c]={color,type:'normal'};
+   if(t==='snow'){snowUntil=performance.now()+15000;say('❄️ Bola melambat 15 detik');}
+   else{const group=flood(r,c,color);if(group.length>=3){group.forEach(([a,b])=>remove(a,b,12,0));coins+=Math.max(2,Math.floor(group.length/2));}}
+  }
+ }
+ afterShot();
+}
+
+/* ---------- tembakan ---------- */
+function direction(){const dx=aim.x-LAUNCH.x,dy=Math.min(-40,aim.y-LAUNCH.y),len=Math.hypot(dx,dy);return[dx/len,dy/len];}
+function bounce(p){if(p.x<R||p.x>W-R){p.x=clamp(p.x,R,W-R);p.vx*=-1;}}
+function guide(){
+ const[vx,vy]=direction(),p={x:LAUNCH.x,y:LAUNCH.y,vx:vx*4,vy:vy*4},pierce=current.type==='iron';
+ ctx.fillStyle='#fff';let hit=null;
+ for(let i=0;i<400;i++){p.x+=p.vx;p.y+=p.vy;bounce(p);if(p.y<=ceiling()+R||(!pierce&&(hit=hitBall(p.x,p.y))))break;
+  if(i>7&&i%5===0){ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,7);ctx.fill();}}
+ // bayangan posisi mendarat
+ if(!pierce){const cell=snapCell(p.x,p.y);if(cell){const q=pos(...cell);ctx.globalAlpha=.4;ball(q.x,q.y,current);}}
+ ctx.globalAlpha=1;
+}
+function fire(){
+ if(gameOver||projectile)return;const[vx,vy]=direction();
+ projectile={x:LAUNCH.x,y:LAUNCH.y,vx:vx*15,vy:vy*15,color:current.color,type:current.type};
+ current=queue.shift();queue.push(newBall());say('');
+}
+function swapBall(){if(projectile||gameOver)return;const next=queue[0];queue[0]=current;current=next;}
+
+/* ---------- loop ---------- */
 function update(dt,now){
+ const step=dt/16.7;
+ falling=falling.filter(b=>{b.vy+=.28*step;b.x+=b.vx*step;b.y+=b.vy*step;b.life-=step;return b.life>0&&b.y<H+30;});
+ particles=particles.filter(p=>{p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=.1*step;p.life-=step;return p.life>0;});
+ effects=effects.filter(e=>(e.life-=step)>0);
  if(gameOver)return;
- let slow=now<snowUntil?3:1;
+ const slow=now<snowUntil?3:1;
  dropClock+=dt/1000/slow;
  if(dropClock>=dropEvery){dropClock=0;dropTarget+=DY;}
- // smooth continuous downward motion; never waits for a shot
- if(dropOffset<dropTarget){dropOffset=Math.min(dropTarget,dropOffset+dt*.018/slow);if(checkLose())end(false);}
- if(projectile){let p=projectile,steps=4;for(let s=0;s<steps&&projectile;s++){p.x+=p.vx/steps;p.y+=p.vy/steps;p.trail.push([p.x,p.y]);if(p.trail.length>10)p.trail.shift();if(p.x<R||p.x>W-R){p.x=clamp(p.x,R,W-R);p.vx*=-1;}
- if(p.type==='iron'){let h=hitBall(p);if(h){let [r,c,q]=h;popAt(q.x,q.y,grid[r][c].color);grid[r][c]=null;score+=8;coins++;detach();}if(p.y<TOP+R){projectile=null;detach();updateUI();}}
- else {let h=hitBall(p);if(h||p.y<TOP+R){finishShot();break;}}
- }}
- falling=falling.filter(b=>{b.vy+=.18*dt/16;b.x+=b.vx*dt/16;b.y+=b.vy*dt/16;b.life-=dt/16;return b.life>0&&b.y<H+30;});
- particles=particles.filter(p=>{p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.08*dt/16;p.life-=dt/16;return p.life>0;});
- effects=effects.filter(e=>{e.life-=dt/16;return e.life>0;});
- if(shake>0)shake-=dt/16;
+ if(dropOffset<dropTarget){dropOffset=Math.min(dropTarget,dropOffset+dt*.018/slow);if(checkLose())return;}
+ if(projectile){
+  const p=projectile,n=Math.max(1,Math.ceil(15*step/5));
+  for(let s=0;s<n&&projectile===p;s++){
+   p.x+=p.vx*step/n;p.y+=p.vy*step/n;bounce(p);
+   const top=p.y<=ceiling()+R,hit=hitBall(p.x,p.y);
+   if(p.type==='iron'){if(hit){remove(hit[0],hit[1],8,1);updateUI();}if(top){projectile=null;afterShot();}}
+   else if(hit||top){if(top)p.y=ceiling()+R;finishShot(hit);}
+  }
+ }
 }
-function frame(now){let dt=Math.min(40,now-lastTime||16);lastTime=now;update(dt,now);draw();requestAnimationFrame(frame);}
-function canvasPoint(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
-canvas.addEventListener('pointerdown',e=>{if(gameOver)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);let p=canvasPoint(e);if(p.y>585&&p.y<680){cycleAmmo();return;}pointerDown=true;aim={x:clamp(p.x,8,W-8),y:clamp(p.y,45,LOSE-20)};});
-canvas.addEventListener('pointermove',e=>{if(!pointerDown||gameOver)return;e.preventDefault();let p=canvasPoint(e);aim={x:clamp(p.x,8,W-8),y:clamp(p.y,45,LOSE-20)};});
-canvas.addEventListener('pointerup',e=>{if(!pointerDown)return;pointerDown=false;let p=canvasPoint(e);aim={x:clamp(p.x,8,W-8),y:clamp(p.y,45,LOSE-20)};fire();});
+function draw(now){
+ ctx.setTransform(SCALE,0,0,SCALE,0,0);
+ ctx.drawImage(background,0,0,W,H);
+ const edge=ceiling();ctx.drawImage(wall,0,edge-WALL_H,W,WALL_H);
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]){const p=pos(r,c);ball(p.x,p.y,grid[r][c]);}
+ falling.forEach(b=>ball(b.x,b.y,b));
+ effects.forEach(e=>{ctx.globalAlpha=e.life/e.max;ctx.strokeStyle=e.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/e.max),0,7);ctx.stroke();});
+ particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/20,0,1);ctx.fillStyle=p.color;ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);});
+ ctx.globalAlpha=1;
+ if(pointerDown&&!projectile)guide();
+ // moncong penunjuk arah
+ const[vx,vy]=direction();ctx.strokeStyle='#8fd8ff';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(LAUNCH.x+vx*36,LAUNCH.y+vy*36);ctx.lineTo(LAUNCH.x+vx*48,LAUNCH.y+vy*48);ctx.stroke();
+ ball(LAUNCH.x,LAUNCH.y,current,20);
+ ball(182,642,queue[0],13);ball(146,648,queue[1],10);
+ if(projectile)ball(projectile.x,projectile.y,projectile);
+ if(now<snowUntil){ctx.fillStyle='#c9f4ff';ctx.font='bold 12px system-ui';ctx.textAlign='right';ctx.fillText('❄️ '+Math.ceil((snowUntil-now)/1000)+' dtk',W-10,LOSE+16);ctx.textAlign='start';}
+}
+function frame(now){const dt=clamp(now-lastTime,0,40);lastTime=now;update(dt,now);draw(now);requestAnimationFrame(frame);}
+
+/* ---------- input ---------- */
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function setAim(p){aim={x:clamp(p.x,8,W-8),y:clamp(p.y,45,LOSE-20)};}
+canvas.addEventListener('pointerdown',e=>{if(gameOver)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);if(p.y>585){swapBall();return;}pointerDown=true;setAim(p);});
+canvas.addEventListener('pointermove',e=>{if(!gameOver&&(pointerDown||e.pointerType==='mouse'))setAim(point(e));});
+canvas.addEventListener('pointerup',e=>{if(!pointerDown)return;pointerDown=false;const p=point(e);if(p.y>590)return;/* geser ke bawah = batal */setAim(p);fire();});
 canvas.addEventListener('pointercancel',()=>{pointerDown=false;});
 document.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{
- let t=btn.dataset.buy;
- if(coins<prices[t]){let old=btn.textContent;btn.textContent='Koin kurang';setTimeout(()=>btn.textContent=old,900);return;}
- coins-=prices[t];
- // Booster yang dibeli langsung menggantikan bola aktif di peluncur.
- // Tidak menunggu peluang acak atau antrean tembakan berikutnya.
- active=t;activeColor=rand();
- updateUI();
- $('status').textContent='Bola '+names[t]+' siap ditembak!';
- btn.textContent='✓ Terpasang';
- setTimeout(()=>btn.textContent=prices[t]+' 🪙',900);
+ const t=btn.dataset.buy;
+ if(gameOver)return;
+ if(current.type===t){say('Bola '+names[t]+' sudah terpasang');return;}
+ if(coins<prices[t]){say('Koin kurang untuk '+names[t]);return;}
+ coins-=prices[t];current={color:current.color,type:t};say('Bola '+names[t]+' siap ditembak!');updateUI();
 }));
 $('restart').onclick=$('again').onclick=init;
-init();requestAnimationFrame(frame);
+init();lastTime=performance.now();requestAnimationFrame(frame);
 })();
 </script></body></html>
